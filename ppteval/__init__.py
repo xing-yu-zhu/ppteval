@@ -66,9 +66,6 @@ from ppteval.agents import (
     CodexCLIAgent,
 )
 
-# Orchestrator import
-from ppteval.orchestrator import Orchestrator
-
 __all__ = [
     # Core
     "State",
@@ -129,6 +126,10 @@ __all__ = [
 
 
 def __getattr__(name):
+    if name == "Orchestrator":
+        # Let the benchmark load .env before ai-rubric initializes its judges.
+        from ppteval.orchestrator import Orchestrator
+        return Orchestrator
     if name == "ScreenEnvEnvironment":
         from ppteval.environments import ScreenEnvEnvironment
         return ScreenEnvEnvironment

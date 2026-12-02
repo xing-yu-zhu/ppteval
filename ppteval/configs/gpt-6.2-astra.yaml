@@ -1,0 +1,8 @@
+agent_type: gpt5x
+model_name: gpt-6.2-astra
+endpoint: openai
+api_key: ${OPENAI_API_KEY}
+reasoning_effort: medium
+display_size:
+  width: 1024
+  height: 768

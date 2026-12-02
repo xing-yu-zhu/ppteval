@@ -1,13 +1,33 @@
+from functools import partial
 from pathlib import Path
 from typing import Literal
 
 from PIL import Image
 from rubric import RubricTree, RubricTreeGenerator
-from rubric.utils.llm_tools import llm_call, vlm_call
+from rubric.constants import RUBRIC_DEFAULT_LLM
+from rubric.utils import llm_client
+from rubric.utils.llm_tools import LLM_MODEL_NAME, VLM_MODEL_NAME, llm_call, vlm_call
 
 from ..base import BaseVerifier
 from .diff import PowerPointDiffEvaluator
 from .prompts import RUBRIC_GEN_GENERATION_GUIDELINES, RUBRIC_GEN_PROMPT_CONTEXT
+
+_TERRA_MODEL = "openai/gpt-6.1-terra"
+
+
+def _rubric_completion(complete, **params):
+    if params["model"] == _TERRA_MODEL:
+        params.pop("temperature", None)
+        # LiteLLM 1.75.3 accepts this newer model's reasoning effort via extra_body.
+        effort = params.pop("reasoning_effort", "none")
+        params["extra_body"] = {"reasoning_effort": effort, **(params.get("extra_body") or {})}
+    return complete(**params)
+
+
+if _TERRA_MODEL in (RUBRIC_DEFAULT_LLM, LLM_MODEL_NAME, VLM_MODEL_NAME):
+    # ai-rubric 0.2.5 uses these transports for text, images, and parent reasons.
+    llm_client.completion = partial(_rubric_completion, llm_client.completion)
+    llm_client.acompletion = partial(_rubric_completion, llm_client.acompletion)
 
 
 class ScreenshotsUnavailableError(RuntimeError):

@@ -1,7 +1,5 @@
 """
-OpenAI GPT-5.x Computer Use Agent (GA `computer` tool) for ppteval.
-
-Compatible with both ``gpt-5.5`` and ``gpt-5.4`` via the GA `computer` tool.
+OpenAI computer use agent for the GA `computer` tool.
 
 Key differences from the legacy CUA (`computer-use-preview`) agent:
 - Tool schema is just ``{"type": "computer"}`` — no display dims / environment.
@@ -25,7 +23,6 @@ from pathlib import Path
 from string import Template
 from typing import Any
 
-import yaml
 from azure.identity import DefaultAzureCredential
 from openai import AzureOpenAI, OpenAI
 
@@ -44,7 +41,7 @@ When you are done with the task (or have tried and found you cannot complete it)
 
 
 class GPT5xAgent(Agent):
-    """PPTEval agent for the GA ``computer`` tool (GPT-5.4 / GPT-5.5)."""
+    """PPTEval agent for models that use the GA ``computer`` tool."""
 
     def __init__(
         self,
@@ -56,11 +53,11 @@ class GPT5xAgent(Agent):
         if config is None:
             config_path = Path(__file__).parent.parent / "configs" / "gpt5x.yaml"
             if config_path.exists():
-                self.agent_config = self._load_yaml_config(config_path)
+                self.agent_config = GPT5xConfig.from_yaml(config_path)
             else:
                 self.agent_config = GPT5xConfig()
         elif isinstance(config, (str, Path)):
-            self.agent_config = self._load_yaml_config(Path(config))
+            self.agent_config = GPT5xConfig.from_yaml(config)
         elif isinstance(config, dict):
             self.agent_config = GPT5xConfig(**config)
         elif isinstance(config, GPT5xConfig):
@@ -132,12 +129,6 @@ class GPT5xAgent(Agent):
         self.tools: list[dict[str, Any]] = [{"type": "computer"}]
 
         self.logger.info(f"Initialized GPT5xAgent with model: {self.model}")
-
-    @staticmethod
-    def _load_yaml_config(path: Path) -> GPT5xConfig:
-        with open(path, "r") as f:
-            data = yaml.safe_load(f)
-        return GPT5xConfig(**data)
 
     # ------------------------------------------------------------------ #
     # Agent interface

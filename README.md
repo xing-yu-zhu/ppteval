@@ -84,6 +84,24 @@ python -m ppteval.run_benchmark --agent-config ppteval/configs/cua.yaml --task-i
 python -m ppteval.run_benchmark --agent-config ppteval/configs/claude-4-sonnet.yaml --concurrent 3 --max-steps 30 
 ```
 
+### GPT-6.2 Astra with GPT-6.1 Terra grading
+
+Set these entries in `.env` alongside your OneDrive `CLIENT_ID`.
+
+```dotenv
+OPENAI_API_KEY=<your OpenAI API key>
+RUBRIC_DEFAULT_LLM=openai/gpt-6.1-terra
+```
+
+If you already set `RUBRIC_LLM_TOOL_MODEL_NAME` or `RUBRIC_VLM_TOOL_MODEL_NAME`, remove those overrides or set them to the same Terra model. Astra uses the OpenAI Responses API at medium reasoning effort. Terra scores text and images and writes rubric explanations with reasoning effort set to `none`.
+
+```sh
+# Smoke test with a visual rubric
+python -m ppteval.run_benchmark --agent-config ppteval/configs/gpt-6.2-astra.yaml --task-ids "3-007" --max-steps 30
+```
+
+Omit `--task-ids` to run all 120 tasks.
+
 ## Benchmarking CLI-Based Agents
 
 We have also added support for benchmarking models with the Claude Code CLI:
